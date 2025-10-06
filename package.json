@@ -1,0 +1,26 @@
+{
+  "name": "gemini-review-summary-demo",
+  "version": "1.0.0",
+  "description": "A demo application using Google's Gemini API to summarize user reviews for stores.",
+  "main": "dist/reviewsummary-test.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "npm run build && node dist/reviewsummary-test.js",
+    "dev": "ts-node --transpile-only reviewsummary-test.ts",
+    "manual": "npm run build && node -e \"require('./dist/reviewsummary-test.js').testManualReviews()\"",
+    "llm": "npm run build && node -e \"require('./dist/reviewsummary-test.js').testLLMSummarization()\"",
+    "edge": "npm run build && node -e \"require('./dist/reviewsummary-test.js').testEdgeCases()\"",
+    "test": "npm start"
+  },
+  "keywords": ["gemini", "ai", "reviews", "summary", "typescript"],
+  "author": "Student Demo",
+  "license": "MIT",
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0",
+    "ts-node": "^10.9.0"
+  }
+}
