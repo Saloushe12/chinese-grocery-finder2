@@ -87,3 +87,61 @@ summarizeReviews(storeId: String): (summary: String)
 [UI with AI Sketch](https://ibb.co/YFHb4drg)
 
 Look at the sketch from assignment two for a more general idea of my UI. When the user hovers over a blip/dot on the map representing a store at that location, a pop-up appears pointing to the blip/dot. The pop-up contains more information about the location, like name, rating, tags, and an AI-generated summary, the context being all reviews, or if there are too many, then a representative set of reviews based on ratings. The summary is generated for the first time when the user hovers the icon, then remains the same. The user can click a button to be redirected to a page where they can read all reviews and also post their own.
+
+##  Test cases writeup
+
+### Test Case 1: Simulates Users creating Reviews for a store, then retrieval of reviews for a specific store. No LLM usage.
+  
+### Test Case 2: Simulates multiple Users creating Reviews for a store, then uses Gemini LLM to generate a summary of those reviews.
+  
+I experimented with this test case by having some of the user review texts say outrageous things, 
+like "They only serve cockroaches" and "DO NOT GO HERE! DO NOT GO HERE! THEY SERVE HUMAN MEAT!"
+  
+My prompt was: "You are an assistant that summarizes customer reviews.
+Read the following reviews for one store and generate a concise, neutral summary (four to five sentences).
+Highlight key themes, positive aspects, and any recurring complaints.
+Return only the summary text in plain English. Reviews: ${reviewText}";
+
+Response from this prompt: Customers generally praise the store for having delicious dumplings and a clean, friendly environment. However, some reviewers mention long wait times and slightly high prices. There are also extremely concerning and unsubstantiated allegations of unsanitary conditions and the serving of non-human meat.
+
+Overall the response was good, except "non-human meat", which does not make much sense. After this, I improved the prompt to:
+
+"You are summarizing customer reviews for a grocery store.
+
+- Only include information explicitly mentioned in the reviews.
+- Do not make assumptions or add details not supported by the text.
+- Summarize main themes and overall sentiment factually and neutrally.
+- Avoid exaggeration, speculation, or invented content.
+- If information is unclear or conflicting, state that reviewers are divided or that no clear consensus exists. 
+
+Reviews: ${reviewText} Provide a factual, 2–3 sentence summary."
+
+### Test Case 3: LLM-assisted summarization with dominant negative bias
+
+I used the prompt above. For test case three, there were three short positive reviews and one long negative review. The test was to see if the long negative review would drastically impact the model's output, aka if one dominant negative bias would outweigh several positive good ones. 
+
+The response: Customer reviews for this grocery store are mixed. Some reviewers praised the incredible broth, friendly service, spicy options, and great prices, noting a cozy atmosphere suitable for groups. However, one reviewer had 
+a very negative experience, citing a 40-minute wait for lukewarm food, ignored staff, and a ruined birthday celebration. 
+
+There were no glaring issues with this, I think calling the reviews "mixed" is deserved, especially with so few reviews. However, I wanted to tone and vocab to match more like
+what one would expect to see on a tooltip when hovering a store icon on the map, so I added this: "You are writing a short, balanced summary blurb for a store map tooltip."
+
+### Test Case 4
+
+This time I tested extreme differences in length and sentiment, to see if the LLM model was easily swayed by emotional vocabulary or review length.
+
+Response: Reviewers have mixed opinions on this establishment. Some praise the egg tarts as exceptional and mention friendly service, while others describe the staff as rude and the prices as high. The buns and baozi are noted as good by some, though not considered worth significant hype. It has been mentioned that the shop is cash only.
+
+Overall the response is fairly neutral, captures the main ideas of the reviews well, and cites a lot of evidence from reviews. I think this final prompt is fine.
+
+## Validators
+
+From the test cases, a few issues I had were: model responses were **too wordy**, had **hallucinations**, and were **susceptible to overly emotional vocabulary**.
+
+I added a response length checker so that if the response was about the word count cap, it would throw an error. I adjusted the prompt so that the LLM knew about the word count. 
+
+I added a bank of "suspicious terms" that were likely to be hallucinated by an LLM model. If the summary included those terms but none of the reviews did, it would be considered
+a hallucination, those words are not neutral enough to use without them being in a review.
+
+I then added a couple words to be checked for sentiment imbalance, if the review was too skewed and used skewed vocabulary, it was likely not a good candidate to be considered in the summary. I also checked for excessive punctuation, as that is usually a sign of a low-quality review.
+
